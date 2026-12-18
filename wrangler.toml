@@ -15,6 +15,6 @@ run_worker_first = ["/api/*"]
 # dashboard under Workers & Pages > bondhumohol > Settings > Bindings
 # with variable name DB. Without this binding the site still runs, but
 # member/post data lives only in memory and is lost on restart.
-# [[kv_namespaces]]
-# binding = "DB"
-# id = "PASTE_KV_NAMESPACE_ID_HERE"
+[[kv_namespaces]]
+binding = "DB"
+id = "31632fe80f364f8d9586b98dfa955292"
