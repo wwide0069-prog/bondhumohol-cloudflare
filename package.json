@@ -1,0 +1,1 @@
+{"description":"বন্ধুমহল — ফেসবুকের আদলে বাংলা সোশ্যাল ওয়েবসাইট (Cloudflare Workers, ফ্রি)","devDependencies":{"wrangler":"^3.0.0"},"main":"src/index.js","name":"bondhumohol-cloudflare","scripts":{"deploy":"wrangler deploy","dev":"wrangler dev"},"type":"module","version":"1.0.0"}

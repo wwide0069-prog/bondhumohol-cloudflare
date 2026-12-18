@@ -1,0 +1,20 @@
+name = "bondhumohol"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# Static Bengali UI from public/, API handled by the Worker first
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Persistent storage (free tier). Create a KV namespace in the Cloudflare
+# dashboard (Storage & Databases > KV > Create namespace, name: bondhumohol-db),
+# then uncomment the two lines below and paste its ID, OR bind it in the
+# dashboard under Workers & Pages > bondhumohol > Settings > Bindings
+# with variable name DB. Without this binding the site still runs, but
+# member/post data lives only in memory and is lost on restart.
+# [[kv_namespaces]]
+# binding = "DB"
+# id = "PASTE_KV_NAMESPACE_ID_HERE"
