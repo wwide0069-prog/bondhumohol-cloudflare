@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বন্ধুমহল</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f0f2f5;color:#1c1e21}
+header{background:#1877f2;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:26px}button{background:#1877f2;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:15px;cursor:pointer}
+button.grey{background:#e4e6eb;color:#1c1e21}button.red{background:#e41e3f}button.green{background:#42b72a}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd0d5;border-radius:6px;margin:6px 0;font-size:15px}
+.wrap{max-width:620px;margin:18px auto;padding:0 12px}.card{background:#fff;border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.row{display:flex;gap:8px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex:none}
+.small{color:#65676b;font-size:13px}.actions{display:flex;gap:8px;border-top:1px solid #e4e6eb;margin-top:10px;padding-top:8px}
+.actions button{flex:1;background:#fff;color:#65676b}.actions button.liked{color:#1877f2;font-weight:700}
+.hidden{display:none}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#fff;color:#1c1e21}.tabs button.on{background:#1877f2;color:#fff}
+.msg{max-width:75%;padding:9px 13px;border-radius:18px;margin:5px 0;background:#e4e6eb}.msg.me{background:#1877f2;color:#fff;margin-left:auto}
+.err{color:#e41e3f;min-height:20px}.member{cursor:pointer}.member:hover{background:#f5f6f7}
+</style></head><body>
+<header><b>বন্ধুমহল</b><span id="who"></span></header>
+<div class="wrap">
+  <div id="auth" class="card">
+    <h2>লগইন করুন</h2>
+    <input id="li-id" placeholder="মোবাইল নম্বর বা ইমেইল"><input id="li-pw" type="password" placeholder="পাসওয়ার্ড">
+    <div class="err" id="auth-err"></div>
+    <button style="width:100%" onclick="login()">লগইন</button>
+    <hr><h3>নতুন অ্যাকাউন্ট খুলুন</h3>
+    <input id="su-name" placeholder="পুরো নাম"><input id="su-id" placeholder="মোবাইল নম্বর বা ইমেইল">
+    <input id="su-pw" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+    <label class="small">জন্মতারিখ</label><input id="su-dob" type="date">
+    <label class="small">লিঙ্গ</label><select id="su-gender"><option value="">বেছে নিন</option><option>মহিলা</option><option>পুরুষ</option><option>অন্যান্য</option></select>
+    <button class="green" style="width:100%" onclick="signup()">অ্যাকাউন্ট খুলুন</button>
+    <hr><button class="grey" style="width:100%" onclick="ownerBox()">আমি সাইটের মালিক — মাস্টার লগইন</button>
+    <div id="owner-area" class="hidden">
+      <p class="small" id="owner-note"></p>
+      <input id="owner-code" class="hidden" placeholder="সেটআপ কোড (শুধু প্রথমবার, মালিকের কাছে আছে)"><input id="owner-pw" type="password" placeholder="মাস্টার পাসওয়ার্ড">
+      <button style="width:100%" onclick="ownerLogin()">মালিকের প্যানেলে ঢুকুন</button>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="tabs"><button id="tab-feed" class="on" onclick="show('feed')">হোম</button><button id="tab-chat" onclick="show('chat')">মেসেঞ্জার</button><button class="grey" onclick="logout()">লগ আউট</button></div>
+    <div id="view-feed">
+      <div class="card"><textarea id="post-text" rows="3" placeholder="মনে কী আছে?"></textarea><button onclick="post()">পোস্ট করুন</button></div>
+      <div id="feed"></div>
+    </div>
+    <div id="view-chat" class="hidden">
+      <div class="card"><h3>মেম্বাররা</h3><div id="members"></div></div>
+      <div class="card hidden" id="chat-box"><h3 id="chat-title"></h3><div id="msgs"></div>
+        <div class="row"><input id="msg-text" placeholder="বার্তা লিখুন..."><button onclick="sendMsg()">পাঠান</button></div></div>
+    </div>
+  </div>
+
+  <div id="admin" class="hidden">
+    <div class="card"><h2>মালিকের প্যানেল</h2><div id="admin-counts"></div>
+      <button class="grey" onclick="logout()">লগ আউট</button></div>
+    <div class="card"><h3>মেম্বাররা</h3><div id="admin-members"></div></div>
+    <div class="card"><h3>পোস্টসমূহ</h3><div id="admin-posts"></div></div>
+    <div class="card"><h3>মন্তব্যসমূহ</h3><div id="admin-comments"></div></div>
+    <div class="card"><h3>মাস্টার পাসওয়ার্ড বদলান</h3>
+      <input id="pw-cur" type="password" placeholder="বর্তমান পাসওয়ার্ড"><input id="pw-next" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+      <div class="err" id="pw-err"></div><button onclick="changePw()">বদলান</button></div>
+  </div>
+</div>
+<script>
+let token=localStorage.getItem('bm-token')||'', me=null, chatWith=null, ownerSetupDone=true;
+const $=id=>document.getElementById(id);
+async function api(path,method='GET',data){const r=await fetch(path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'সমস্যা হয়েছে');return j}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function signup(){try{const j=await api('/api/signup','POST',{name:$('su-name').value,identifier:$('su-id').value,password:$('su-pw').value,dob:$('su-dob').value,gender:$('su-gender').value});token=j.token;localStorage.setItem('bm-token',token);start()}catch(e){$('auth-err').textContent=e.message}}
+async function login(){try{const j=await api('/api/login','POST',{identifier:$('li-id').value,password:$('li-pw').value});token=j.token;localStorage.setItem('bm-token',token);start()}catch(e){$('auth-err').textContent=e.message}}
+async function logout(){try{await api('/api/logout','POST',{})}catch(e){}token='';localStorage.removeItem('bm-token');location.reload()}
+async function ownerBox(){$('owner-area').classList.remove('hidden');const j=await api('/api/owner/status');ownerSetupDone=j.setupDone;$('owner-code').classList.toggle('hidden',j.setupDone);$('owner-note').textContent=j.setupDone?'মাস্টার পাসওয়ার্ড দিয়ে ঢুকুন।':'প্রথমবার: আপনার সেটআপ কোড আর নিজের পছন্দের মাস্টার পাসওয়ার্ড বসান (কমপক্ষে ৮ অক্ষর)। কোড আর পাসওয়ার্ড কাউকে দেবেন না।'}
+async function ownerLogin(){try{const j=await api(ownerSetupDone?'/api/owner/login':'/api/owner/setup','POST',{password:$('owner-pw').value,setupCode:$('owner-code').value});token=j.token;localStorage.setItem('bm-token',token);start()}catch(e){$('auth-err').textContent=e.message}}
+async function start(){try{const j=await api('/api/me');me=j;$('auth').classList.add('hidden');
+  if(j.role==='owner'){$('who').textContent='মালিক';$('admin').classList.remove('hidden');loadAdmin()}
+  else{$('who').textContent=j.member.name;$('app').classList.remove('hidden');loadFeed();loadMembers()}
+ }catch(e){$('auth').classList.remove('hidden')}}
+function show(v){$('view-feed').classList.toggle('hidden',v!=='feed');$('view-chat').classList.toggle('hidden',v!=='chat');$('tab-feed').classList.toggle('on',v==='feed');$('tab-chat').classList.toggle('on',v==='chat')}
+async function loadFeed(){const j=await api('/api/feed');$('feed').innerHTML=j.posts.length?j.posts.map(p=>`
+ <div class="card"><div class="row"><div class="avatar">${esc((p.authorName||'?')[0])}</div><div><b>${esc(p.authorName)}</b><div class="small">${new Date(p.createdAt).toLocaleString('bn-BD')}</div></div></div>
+ <p>${esc(p.text)}</p><div class="small">${p.likeCount} লাইক · ${p.comments.length} মন্তব্য</div>
+ <div class="actions"><button class="${p.likedByMe?'liked':''}" onclick="like('${p.id}')">👍 লাইক</button></div>
+ ${p.comments.map(c=>`<p><b>${esc(c.authorName)}</b> ${esc(c.text)}</p>`).join('')}
+ <div class="row"><input id="c-${p.id}" placeholder="মন্তব্য লিখুন..."><button onclick="comment('${p.id}')">পাঠান</button></div></div>`).join(''):'<div class="card">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটা আপনিই করুন!</div>'}
+async function post(){await api('/api/posts','POST',{text:$('post-text').value});$('post-text').value='';loadFeed()}
+async function like(id){await api('/api/like','POST',{postId:id});loadFeed()}
+async function comment(id){await api('/api/comment','POST',{postId:id,text:$('c-'+id).value});loadFeed()}
+async function loadMembers(){const j=await api('/api/members');$('members').innerHTML=j.members.length?j.members.map(m=>`<div class="row member" style="padding:8px" onclick="openChat('${m.id}','${esc(m.name)}')"><div class="avatar">${esc(m.name[0])}</div><b>${esc(m.name)}</b></div>`).join(''):'<p class="small">আর কোনো মেম্বার নেই এখনো।</p>'}
+async function openChat(id,name){chatWith=id;$('chat-box').classList.remove('hidden');$('chat-title').textContent=name;loadMsgs()}
+async function loadMsgs(){if(!chatWith)return;const j=await api('/api/messages?with='+chatWith);$('msgs').innerHTML=j.messages.map(m=>`<div class="msg ${m.from===me.member.id?'me':''}">${esc(m.text)}</div>`).join('')||'<p class="small">কথা শুরু করুন।</p>'}
+async function sendMsg(){await api('/api/messages','POST',{to:chatWith,text:$('msg-text').value});$('msg-text').value='';loadMsgs()}
+setInterval(()=>{if(chatWith&&!$('view-chat').classList.contains('hidden'))loadMsgs()},4000);
+async function loadAdmin(){const j=await api('/api/admin/data');
+ $('admin-counts').innerHTML=`<p>মেম্বার: ${j.counts.members} · পোস্ট: ${j.counts.posts} · মন্তব্য: ${j.counts.comments} · বার্তা: ${j.counts.messages}</p>`;
+ $('admin-members').innerHTML=j.members.map(m=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span><b>${esc(m.name)}</b> <span class="small">${esc(m.identifier)}${m.blocked?' · বন্ধ':''}</span></span><span><button class="grey" onclick="adminAct('block-member','${m.id}')">${m.blocked?'খুলুন':'ব্লক'}</button> <button class="red" onclick="adminAct('remove-member','${m.id}')">সরান</button></span></div>`).join('')||'<p class="small">মেম্বার নেই।</p>';
+ $('admin-posts').innerHTML=j.posts.map(p=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span><b>${esc(p.authorName)}</b> ${esc(p.text)}</span><button class="red" onclick="adminAct('delete-post','${p.id}')">মুছুন</button></div>`).join('')||'<p class="small">পোস্ট নেই।</p>';
+ $('admin-comments').innerHTML=j.comments.map(c=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span><b>${esc(c.authorName)}</b> ${esc(c.text)}</span><button class="red" onclick="adminAct('delete-comment','${c.id}')">মুছুন</button></div>`).join('')||'<p class="small">মন্তব্য নেই।</p>'}
+async function adminAct(act,id){await api('/api/admin/'+act,'POST',{id});loadAdmin()}
+async function changePw(){try{await api('/api/admin/change-password','POST',{current:$('pw-cur').value,next:$('pw-next').value});$('pw-err').textContent='পাসওয়ার্ড বদলানো হয়েছে।'}catch(e){$('pw-err').textContent=e.message}}
+if(token)start();
+</script></body></html>
